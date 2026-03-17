@@ -75,19 +75,75 @@ canvas#c.dragging{cursor:grabbing}
 .cat:hover:not(.active){background:rgba(255,255,255,.08);color:rgba(240,235,227,.7)}
 
 /* grid */
-.pgrid{flex:1;overflow-y:auto;padding:10px 14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;align-content:start}
+.pgrid{flex:1;overflow-y:auto;padding:10px 14px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
 .pgrid::-webkit-scrollbar{width:3px}
 .pgrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
-.pcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;overflow:hidden;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s,border-color .22s;position:relative;animation:cardIn .32s ease both}
-.pcard:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 28px rgba(0,0,0,.38);border-color:rgba(255,255,255,.14)}
-.pcard.on{border-color:rgba(212,168,83,.48);background:rgba(212,168,83,.08)}
-.pcard.on:hover{box-shadow:0 10px 28px rgba(212,168,83,.15)}
-.pcard-swatch{width:100%;height:58px;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .22s}
-.pcard:hover .pcard-swatch{transform:scale(1.05)}
-.pcard-info{padding:7px 8px 8px}
-.pcard-name{font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;color:#f0ebe3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pcard-sub{font-size:9px;color:rgba(240,235,227,.3);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
-.pcheck{position:absolute;top:6px;right:6px;width:18px;height:18px;background:#d4a853;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#0c0c0c;font-weight:700;animation:popIn .24s cubic-bezier(.34,1.56,.64,1)}
+.pcard{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:11px;
+  overflow:visible;
+  cursor:pointer;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s,border-color .22s,background .22s;
+  position:relative;
+  animation:cardIn .32s ease both;
+  display:flex;
+  flex-direction:column;
+  min-height:130px;
+}
+.pcard:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 10px 28px rgba(0,0,0,.38);border-color:rgba(255,255,255,.16)}
+.pcard.on{border-color:rgba(212,168,83,.5);background:rgba(212,168,83,.09)}
+.pcard.on:hover{box-shadow:0 10px 28px rgba(212,168,83,.16)}
+.pcard-swatch{
+  width:100%;
+  height:72px;
+  flex-shrink:0;
+  border-radius:10px 10px 0 0;
+  overflow:hidden;
+}
+.pcard-info{
+  padding:8px 10px 10px;
+  background:rgba(0,0,0,.22);
+  border-radius:0 0 10px 10px;
+  border-top:1px solid rgba(255,255,255,.06);
+  flex-shrink:0;
+}
+.pcard-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;
+  font-weight:700;
+  color:#f0ebe3;
+  line-height:1.3;
+  word-break:break-word;
+  white-space:normal;
+  display:block;
+}
+.pcard-sub{
+  font-size:8.5px;
+  color:rgba(240,235,227,.32);
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  margin-top:3px;
+  display:block;
+}
+.pcheck{
+  position:absolute;
+  top:7px;
+  right:7px;
+  width:18px;
+  height:18px;
+  background:#d4a853;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:9px;
+  color:#0c0c0c;
+  font-weight:700;
+  animation:popIn .24s cubic-bezier(.34,1.56,.64,1);
+  z-index:2;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
 
 /* ── SAVED FITS TAB ── */
 .fits-wrap{flex:1;overflow-y:auto;padding:14px 16px}
@@ -185,6 +241,109 @@ canvas#c.dragging{cursor:grabbing}
 .lbw{width:150px;height:2px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:10px}
 #lbar{height:100%;width:0;background:#d4a853;border-radius:2px;transition:width .35s}
 #ltxt{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.22);text-transform:uppercase}
+
+
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .main { flex-direction: column; }
+
+  .m-side {
+    width: 100% !important;
+    height: 44vh;
+    flex-shrink: 0;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+
+  .w-side {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .hdr { padding: 0 12px; height: 48px; }
+  .logo { font-size: 17px; letter-spacing: .2em; }
+  .tabs { gap: 1px; }
+  .tab-btn { padding: 5px 10px; font-size: 9.5px; letter-spacing: .05em; }
+  .kit-btn { padding: 5px 9px; font-size: 10px; gap: 5px; }
+  .kit-avatar-sm { width: 16px; height: 16px; font-size: 8px; }
+
+  /* Cat strip — horizontal scroll so it never wraps */
+  .cat-strip {
+    padding: 7px 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 5px;
+    border-bottom: 1px solid rgba(255,255,255,.055);
+  }
+  .cat-strip::-webkit-scrollbar { display: none; }
+  .cat { padding: 5px 11px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+
+  /* Grid — 2 columns, tall cards, natural scroll */
+  .pgrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 10px 12px 80px;
+  }
+  .pcard-swatch { height: 72px; }
+  .pcard-info { padding: 8px 9px 9px; min-height: 46px; }
+  .pcard-name { font-size: 12.5px; }
+  .pcard-sub { font-size: 8.5px; }
+  .pcheck { width: 15px; height: 15px; font-size: 8px; top: 5px; right: 5px; }
+
+  /* Bottom bar */
+  .save-fit-row {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 10px;
+    background: rgba(12,12,12,.96);
+    border-top: 1px solid rgba(255,255,255,.07);
+    backdrop-filter: blur(10px);
+    z-index: 20;
+  }
+  .save-fit-btn { font-size: 10.5px; padding: 9px; }
+  .clear-btn { font-size: 10.5px; padding: 9px 12px; }
+
+  /* Chips */
+  .outfit-chips { bottom: 54px; left: 8px; right: 8px; }
+  .chip { font-size: 9px; padding: 3px 7px 3px 5px; }
+
+  /* Spin hint */
+  .spin-hint { bottom: 8px; }
+  .spin-ring { width: 28px; height: 28px; }
+  .spin-arrow { font-size: 13px; }
+  .spin-text { font-size: 8px; }
+
+  /* Kit panel full screen on mobile */
+  .kit-panel { width: 100% !important; }
+
+  /* Fits tab */
+  .fits-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .fits-wrap { padding: 12px; }
+}
+
+/* ── SMALL PHONES (< 380px) ── */
+@media (max-width: 380px) {
+  .pgrid { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .tab-btn { padding: 5px 7px; font-size: 8.5px; }
+  .pcard { min-height: 110px; }
+  .pcard-swatch { height: 56px; }
+  .pcard-name { font-size: 11.5px; }
+}
+
+/* ── TABLET (768-1024px) ── */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .m-side { width: 38%; }
+  .pgrid { grid-template-columns: repeat(2, 1fr); }
+  .pcard { min-height: 125px; }
+}
 </style>
 </head>
 <body>
@@ -199,8 +358,8 @@ canvas#c.dragging{cursor:grabbing}
       <button class="tab-btn" id="tab-fits" onclick="setTab('fits')">Saved Fits</button>
     </div>
     <button class="kit-btn" onclick="openKit()">
-      <div class="kit-avatar-sm">✦</div>
-      Kit Sterling
+      <div class="kit-avatar-sm">🚧</div>
+      AI Stylist
     </button>
   </div>
 
@@ -251,19 +410,21 @@ canvas#c.dragging{cursor:grabbing}
 <!-- KIT PANEL -->
 <div class="kit-panel" id="kitPanel">
   <div class="kit-hdr">
-    <div class="kit-avatar"><canvas id="kitAvatarCanvas" width="46" height="46"></canvas></div>
-    <div class="kit-hdr-info">
-      <div class="kit-name">Kit Sterling</div>
-      <div class="kit-title">Your Personal Stylist</div>
-      <div class="kit-status"><div class="kit-dot"></div><div class="kit-status-txt">Online — knows your full closet</div></div>
-    </div>
+    <div style="flex:1;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700">AI Stylist</div>
     <button class="kit-close" onclick="closeKit()">×</button>
   </div>
-  <div class="kit-context" id="kitContext"></div>
-  <div class="kit-msgs" id="kitMsgs"></div>
-  <div class="kit-input-row">
-    <textarea class="kit-input" id="kitInput" rows="1" placeholder="Ask Kit anything..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendKit()}"></textarea>
-    <button class="kit-send" id="kitSendBtn" onclick="sendKit()">↑</button>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:24px">
+    <div id="ucIcon" style="font-size:48px;animation:spin360 4s linear infinite">⚙</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;text-align:center;letter-spacing:.04em">Under<br>Construction</div>
+    <div style="font-size:11.5px;color:rgba(240,235,227,.35);text-align:center;line-height:1.7;max-width:260px">
+      Kit Sterling — your AI stylist — is being built. She'll know your full wardrobe and give you real outfit advice.
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <div style="width:8px;height:8px;border-radius:50%;background:#d4a853;animation:typingDot 1.2s ease infinite"></div>
+      <div style="width:8px;height:8px;border-radius:50%;background:#d4a853;animation:typingDot 1.2s ease infinite .2s"></div>
+      <div style="width:8px;height:8px;border-radius:50%;background:#d4a853;animation:typingDot 1.2s ease infinite .4s"></div>
+    </div>
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:rgba(212,168,83,.45)">Coming soon</div>
   </div>
 </div>
 
@@ -718,6 +879,9 @@ function togglePiece(id){
   if(outfit[p.zone]===id){delete outfit[p.zone];}
   else{outfit[p.zone]=id;}
   rebuildOutfit(); renderGrid();
+  // scroll grid to top so user sees mannequin update
+  const grid=document.getElementById('pgrid');
+  if(grid) grid.scrollTo({top:0,behavior:'smooth'});
 }
 
 function clearOutfit(){outfit={};rebuildOutfit();renderGrid();}
@@ -976,7 +1140,21 @@ let t=0;
   renderer.render(scene,camera);
 })();
 
-window.addEventListener('resize',()=>{resizeRenderer();});
+
+// Mobile camera adjustment
+function adjustForMobile(){
+  if(window.innerWidth <= 768){
+    camera.position.set(0, 0.25, 2.6);
+    camera.lookAt(0, 0.25, 0);
+  } else {
+    camera.position.set(0, 0.18, 3.2);
+    camera.lookAt(0, 0.18, 0);
+  }
+  camera.updateProjectionMatrix();
+}
+adjustForMobile();
+window.addEventListener('resize', ()=>{ resizeRenderer(); adjustForMobile(); });
+
 
 // ═══════════════════════════════════════════════════════════════════════════
 // INIT
