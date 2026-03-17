@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Drip</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0c0c0c;overflow:hidden;font-family:'DM Sans',sans-serif;color:#f0ebe3;user-select:none}
+
+/* ── ANIMATIONS ── */
+@keyframes goldSheen{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideInR{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes slideOutR{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes cardIn{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes popIn{from{transform:scale(0) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes spin360{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinHint{0%,100%{transform:translateX(-50%) scale(1);opacity:.7}50%{transform:translateX(-50%) scale(1.06);opacity:1}}
+@keyframes kitSlide{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes kitSlideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+@keyframes msgIn{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes typingDot{0%,80%,100%{transform:scale(0);opacity:.3}40%{transform:scale(1);opacity:1}}
+@keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes glow{0%,100%{opacity:.14}50%{opacity:.3}}
+@keyframes fitCardIn{from{transform:translateX(18px) scale(.95);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}
+@keyframes tabIndicator{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ── LAYOUT ── */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── HEADER ── */
+.hdr{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(12,12,12,.96);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;z-index:30;backdrop-filter:blur(14px)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;background:linear-gradient(90deg,#8c5c0e,#d4a853,#f0d28a,#d4a853,#8c5c0e);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:goldSheen 5s ease infinite}
+.tabs{display:flex;gap:1px;background:rgba(255,255,255,.05);border-radius:10px;padding:3px}
+.tab-btn{position:relative;padding:6px 16px;background:none;border:none;border-radius:7px;color:rgba(240,235,227,.32);font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:500;cursor:pointer;text-transform:uppercase;letter-spacing:.07em;transition:all .2s;white-space:nowrap}
+.tab-btn.active{color:#f0ebe3;background:rgba(255,255,255,.1)}
+.tab-btn::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%) scaleX(0);width:52%;height:1.5px;background:#d4a853;border-radius:2px;transform-origin:center;transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.tab-btn.active::after{transform:translateX(-50%) scaleX(1)}
+.kit-btn{display:flex;align-items:center;gap:7px;padding:7px 14px;background:rgba(212,168,83,.1);border:1px solid rgba(212,168,83,.25);border-radius:9px;color:#d4a853;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;cursor:pointer;letter-spacing:.04em;transition:all .2s}
+.kit-btn:hover{background:rgba(212,168,83,.18);transform:translateY(-1px)}
+.kit-avatar-sm{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#d4a853,#a06c1a);display:flex;align-items:center;justify-content:center;font-size:11px}
+
+/* ── MAIN BODY ── */
+.main{flex:1;display:flex;overflow:hidden}
+
+/* ── MANNEQUIN SIDE ── */
+.m-side{width:42%;flex-shrink:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.m-glow{position:absolute;width:260px;height:560px;border-radius:50%;background:radial-gradient(ellipse,rgba(212,168,83,.044) 0%,transparent 65%);top:46%;left:50%;transform:translate(-50%,-50%);animation:glow 4s ease infinite;pointer-events:none}
+.m-glow2{position:absolute;width:120px;height:120px;border-radius:50%;border:1px solid rgba(212,168,83,.11);top:28%;left:50%;transform:translate(-50%,-50%);animation:glow 4s ease infinite .8s;pointer-events:none}
+canvas#c{position:absolute;inset:0;z-index:1;cursor:grab}
+canvas#c.dragging{cursor:grabbing}
+
+/* outfit chips bottom left */
+.outfit-chips{position:absolute;bottom:14px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:4px;z-index:5;pointer-events:auto}
+.chip{display:flex;align-items:center;gap:5px;padding:4px 8px 4px 5px;background:rgba(12,12,12,.88);border:1px solid rgba(255,255,255,.1);border-radius:20px;font-size:10px;color:rgba(240,235,227,.62);backdrop-filter:blur(6px);animation:cardIn .22s ease}
+.chip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.chip-x{background:none;border:none;color:rgba(240,235,227,.24);cursor:pointer;font-size:13px;padding:0;line-height:1;transition:color .15s;margin-left:1px}
+.chip-x:hover{color:rgba(255,80,60,.85)}
+
+/* spin hint */
+.spin-hint{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:5;pointer-events:none;transition:opacity .8s}
+.spin-ring{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(212,168,83,.4);display:flex;align-items:center;justify-content:center;animation:spin360 3s linear infinite}
+.spin-arrow{font-size:16px}
+.spin-text{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.22)}
+
+/* ── WARDROBE SIDE ── */
+.w-side{flex:1;display:flex;flex-direction:column;border-left:1px solid rgba(255,255,255,.065);overflow:hidden}
+
+/* cat strip */
+.cat-strip{padding:10px 16px 8px;flex-shrink:0;display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.055)}
+.cat{padding:5px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:20px;font-size:10.5px;color:rgba(240,235,227,.34);cursor:pointer;text-transform:uppercase;letter-spacing:.07em;transition:all .18s;white-space:nowrap}
+.cat.active{background:rgba(212,168,83,.12);border-color:rgba(212,168,83,.36);color:#d4a853}
+.cat:hover:not(.active){background:rgba(255,255,255,.08);color:rgba(240,235,227,.7)}
+
+/* grid */
+.pgrid{flex:1;overflow-y:auto;padding:10px 14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;align-content:start}
+.pgrid::-webkit-scrollbar{width:3px}
+.pgrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
+.pcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;overflow:hidden;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s,border-color .22s;position:relative;animation:cardIn .32s ease both}
+.pcard:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 28px rgba(0,0,0,.38);border-color:rgba(255,255,255,.14)}
+.pcard.on{border-color:rgba(212,168,83,.48);background:rgba(212,168,83,.08)}
+.pcard.on:hover{box-shadow:0 10px 28px rgba(212,168,83,.15)}
+.pcard-swatch{width:100%;height:58px;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .22s}
+.pcard:hover .pcard-swatch{transform:scale(1.05)}
+.pcard-info{padding:7px 8px 8px}
+.pcard-name{font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;color:#f0ebe3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-sub{font-size:9px;color:rgba(240,235,227,.3);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
+.pcheck{position:absolute;top:6px;right:6px;width:18px;height:18px;background:#d4a853;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#0c0c0c;font-weight:700;animation:popIn .24s cubic-bezier(.34,1.56,.64,1)}
+
+/* ── SAVED FITS TAB ── */
+.fits-wrap{flex:1;overflow-y:auto;padding:14px 16px}
+.fits-wrap::-webkit-scrollbar{width:3px}
+.fits-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08)}
+.fits-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.fits-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600}
+.fits-count{font-size:11px;color:rgba(240,235,227,.25)}
+.fits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
+.fit-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:12px;cursor:pointer;transition:all .22s;animation:fitCardIn .35s ease both}
+.fit-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.32);border-color:rgba(255,255,255,.14)}
+.fit-dots{display:flex;gap:4px;margin-bottom:8px;height:44px;align-items:center}
+.fit-dot{width:30px;height:30px;border-radius:5px;flex-shrink:0}
+.fit-name{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;margin-bottom:3px}
+.fit-meta{font-size:10px;color:rgba(240,235,227,.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.fit-actions{display:flex;gap:6px}
+.fit-wear{flex:1;padding:6px;background:rgba(212,168,83,.1);border:1px solid rgba(212,168,83,.22);border-radius:6px;color:#d4a853;font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;transition:all .18s}
+.fit-wear:hover{background:rgba(212,168,83,.2)}
+.fit-del{padding:6px 9px;background:rgba(255,40,40,.07);border:1px solid rgba(255,40,40,.14);border-radius:6px;color:rgba(255,80,80,.55);cursor:pointer;font-size:10.5px;transition:all .18s}
+.fit-del:hover{background:rgba(255,40,40,.14);color:rgba(255,80,80,.9)}
+.no-fits{text-align:center;padding:60px 20px;font-family:'Cormorant Garamond',serif;font-size:18px;color:rgba(240,235,227,.18)}
+.no-fits-sub{font-family:'DM Sans',sans-serif;font-size:11px;margin-top:6px;color:rgba(240,235,227,.12)}
+.save-fit-row{padding:10px 16px;border-top:1px solid rgba(255,255,255,.055);flex-shrink:0;display:flex;gap:8px}
+.save-fit-btn{flex:1;padding:9px;background:rgba(212,168,83,.1);border:1px solid rgba(212,168,83,.22);border-radius:8px;color:#d4a853;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:.08em;transition:all .2s;position:relative;overflow:hidden}
+.save-fit-btn:before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transition:left .4s}
+.save-fit-btn:hover:before{left:100%}
+.save-fit-btn:hover{background:rgba(212,168,83,.18);transform:translateY(-1px)}
+.save-fit-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.clear-btn{padding:9px 14px;background:rgba(255,40,40,.06);border:1px solid rgba(255,40,40,.12);border-radius:8px;color:rgba(255,80,80,.55);font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;transition:all .18s}
+.clear-btn:hover{background:rgba(255,40,40,.12);color:rgba(255,80,80,.9)}
+
+/* ── SAVE MODAL ── */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
+.save-modal{background:#111;border-radius:18px 18px 0 0;padding:26px;width:100%;max-width:420px;border:1px solid rgba(255,255,255,.1);border-bottom:none;animation:slideUp .38s cubic-bezier(.34,1.56,.64,1)}
+.save-modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:14px}
+.save-modal-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 14px;color:#f0ebe3;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;margin-bottom:11px;transition:border-color .2s}
+.save-modal-input:focus{border-color:rgba(212,168,83,.44)}
+.save-modal-input::placeholder{color:rgba(240,235,227,.2)}
+.save-modal-btns{display:flex;gap:8px}
+.sm-save{flex:1;padding:12px;background:#d4a853;border:none;border-radius:9px;color:#0c0c0c;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.07em;transition:all .2s}
+.sm-save:hover{background:#e0b862;transform:translateY(-1px)}
+.sm-cancel{padding:12px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:9px;color:rgba(240,235,227,.48);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .2s}
+.sm-cancel:hover{background:rgba(255,255,255,.1);color:rgba(240,235,227,.8)}
+
+/* ── KIT STERLING PANEL ── */
+.kit-panel{position:fixed;top:0;right:0;bottom:0;width:380px;background:#0e0e0e;border-left:1px solid rgba(255,255,255,.08);z-index:40;display:flex;flex-direction:column;transform:translateX(120%);transition:transform .42s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+.kit-panel.open{transform:translateX(0);opacity:1}
+.kit-panel.closing{transform:translateX(120%);opacity:0}
+
+/* kit header */
+.kit-hdr{padding:16px 18px 12px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;display:flex;align-items:center;gap:12px}
+.kit-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#2a1a00,#0c0c0c);border:1.5px solid rgba(212,168,83,.4);flex-shrink:0;position:relative;overflow:hidden;animation:avatarFloat 3s ease infinite}
+.kit-avatar canvas{width:100%;height:100%}
+.kit-hdr-info{flex:1}
+.kit-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;letter-spacing:.04em}
+.kit-title{font-size:10px;color:rgba(212,168,83,.7);text-transform:uppercase;letter-spacing:.12em}
+.kit-status{display:flex;align-items:center;gap:5px;margin-top:2px}
+.kit-dot{width:6px;height:6px;border-radius:50%;background:#4caf7d}
+.kit-status-txt{font-size:9.5px;color:rgba(240,235,227,.35)}
+.kit-close{background:none;border:none;color:rgba(240,235,227,.3);font-size:20px;cursor:pointer;transition:color .15s;padding:0}
+.kit-close:hover{color:rgba(240,235,227,.7)}
+
+/* messages */
+.kit-msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.kit-msgs::-webkit-scrollbar{width:2px}
+.kit-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07)}
+.msg{max-width:88%;animation:msgIn .28s ease}
+.msg.kit{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-bubble{padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.55}
+.msg.kit .msg-bubble{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:rgba(240,235,227,.88);border-radius:4px 12px 12px 12px}
+.msg.user .msg-bubble{background:rgba(212,168,83,.12);border:1px solid rgba(212,168,83,.2);color:#f0ebe3;border-radius:12px 4px 12px 12px}
+.msg-name{font-size:9.5px;color:rgba(212,168,83,.6);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+
+/* typing indicator */
+.typing-dots{display:flex;gap:4px;padding:10px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:4px 12px 12px 12px;width:fit-content}
+.tdot{width:6px;height:6px;border-radius:50%;background:#d4a853;animation:typingDot 1.2s ease infinite}
+.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+
+/* input */
+.kit-input-row{padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:8px;flex-shrink:0}
+.kit-input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:9px 13px;color:#f0ebe3;font-family:'DM Sans',sans-serif;font-size:12.5px;outline:none;transition:border-color .2s;resize:none}
+.kit-input:focus{border-color:rgba(212,168,83,.38)}
+.kit-input::placeholder{color:rgba(240,235,227,.2)}
+.kit-send{padding:9px 15px;background:#d4a853;border:none;border-radius:9px;color:#0c0c0c;font-size:15px;cursor:pointer;transition:all .2s;flex-shrink:0}
+.kit-send:hover{background:#e0b862;transform:scale(1.05)}
+.kit-send:disabled{background:rgba(212,168,83,.2);cursor:not-allowed;transform:none}
+
+/* outfit context pill */
+.kit-context{margin:0 14px 10px;padding:8px 12px;background:rgba(212,168,83,.06);border:1px solid rgba(212,168,83,.14);border-radius:8px;font-size:10.5px;color:rgba(212,168,83,.65)}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:#0c0c0c;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;transition:opacity .7s}
+#llogo{font-family:'Cormorant Garamond',serif;font-size:26px;letter-spacing:.34em;text-transform:uppercase;margin-bottom:24px;background:linear-gradient(90deg,#8c5c0e,#d4a853,#f0d28a,#d4a853,#8c5c0e);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:goldSheen 4s ease infinite}
+.lbw{width:150px;height:2px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:10px}
+#lbar{height:100%;width:0;background:#d4a853;border-radius:2px;transition:width .35s}
+#ltxt{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.22);text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<div id="loader"><div id="llogo">Drip</div><div class="lbw"><div id="lbar"></div></div><div id="ltxt">Building your closet...</div></div>
+
+<div class="app">
+  <div class="hdr">
+    <div class="logo">Drip</div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-wardrobe" onclick="setTab('wardrobe')">Wardrobe</button>
+      <button class="tab-btn" id="tab-fits" onclick="setTab('fits')">Saved Fits</button>
+    </div>
+    <button class="kit-btn" onclick="openKit()">
+      <div class="kit-avatar-sm">✦</div>
+      Kit Sterling
+    </button>
+  </div>
+
+  <div class="main">
+    <!-- MANNEQUIN -->
+    <div class="m-side" id="mSide">
+      <div class="m-glow"></div>
+      <div class="m-glow2"></div>
+      <canvas id="c"></canvas>
+      <div class="spin-hint" id="spinHint">
+        <div class="spin-ring"><div class="spin-arrow">↻</div></div>
+        <div class="spin-text">Drag to spin</div>
+      </div>
+      <div class="outfit-chips" id="chips"></div>
+    </div>
+
+    <!-- WARDROBE -->
+    <div class="w-side" id="wSide">
+      <!-- Wardrobe tab -->
+      <div id="view-wardrobe">
+        <div class="cat-strip" id="cats"></div>
+        <div class="pgrid" id="pgrid"></div>
+        <div class="save-fit-row">
+          <button class="save-fit-btn" id="saveFitBtn" onclick="openSaveModal()" disabled>＋ Save this fit</button>
+          <button class="clear-btn" onclick="clearOutfit()">Clear</button>
+        </div>
+      </div>
+      <!-- Fits tab -->
+      <div id="view-fits" style="display:none;flex:1;flex-direction:column;overflow:hidden;display:none">
+        <div class="fits-wrap" id="fitsWrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save modal -->
+<div class="overlay" id="saveOverlay" style="display:none" onclick="if(event.target===this)closeSaveModal()">
+  <div class="save-modal">
+    <div class="save-modal-title">Name this fit</div>
+    <input class="save-modal-input" id="fitNameInput" placeholder="Off-Duty Stealth, Clean Day..." onkeydown="if(event.key==='Enter')confirmSave()">
+    <div class="save-modal-btns">
+      <button class="sm-save" onclick="confirmSave()">Save fit</button>
+      <button class="sm-cancel" onclick="closeSaveModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- KIT PANEL -->
+<div class="kit-panel" id="kitPanel">
+  <div class="kit-hdr">
+    <div class="kit-avatar"><canvas id="kitAvatarCanvas" width="46" height="46"></canvas></div>
+    <div class="kit-hdr-info">
+      <div class="kit-name">Kit Sterling</div>
+      <div class="kit-title">Your Personal Stylist</div>
+      <div class="kit-status"><div class="kit-dot"></div><div class="kit-status-txt">Online — knows your full closet</div></div>
+    </div>
+    <button class="kit-close" onclick="closeKit()">×</button>
+  </div>
+  <div class="kit-context" id="kitContext"></div>
+  <div class="kit-msgs" id="kitMsgs"></div>
+  <div class="kit-input-row">
+    <textarea class="kit-input" id="kitInput" rows="1" placeholder="Ask Kit anything..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendKit()}"></textarea>
+    <button class="kit-send" id="kitSendBtn" onclick="sendKit()">↑</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// SCENE
+// ═══════════════════════════════════════════════════════════════════════════
+const canvas = document.getElementById('c');
+const mSide = document.getElementById('mSide');
+
+function mW(){ return mSide.offsetWidth; }
+function mH(){ return mSide.offsetHeight; }
+
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, mW()/mH(), 0.01, 50);
+camera.position.set(0, 0.18, 3.2);
+camera.lookAt(0, 0.18, 0);
+
+const key = new THREE.DirectionalLight(0xffffff,0.95); key.position.set(1,2,2); key.castShadow=true; scene.add(key);
+const fill= new THREE.DirectionalLight(0xffffff,0.28); fill.position.set(-2,.5,1); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff,0.22); rim.position.set(0,1.5,-2); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff,0.18));
+
+const pivot = new THREE.Object3D(); scene.add(pivot);
+
+function resizeRenderer(){
+  renderer.setSize(mW(),mH());
+  camera.aspect=mW()/mH(); camera.updateProjectionMatrix();
+}
+resizeRenderer();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TEXTURE HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function makeLabelTex(line1,line2,textColor='#000000',w=256,h=90,fontSize1=26,fontSize2=12){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d');
+  x.clearRect(0,0,w,h);
+  x.fillStyle=textColor;
+  x.font=`bold ${fontSize1}px "Arial Black",Arial,sans-serif`;
+  x.fillText(line1,8,fontSize1+4);
+  x.font=`600 ${fontSize2}px Arial,sans-serif`;
+  x.letterSpacing='2px';
+  x.fillText(line2,8,fontSize1+fontSize2+10);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeLabelTexBack(line1,line2,textColor='#000000',w=512,h=200){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d');
+  x.clearRect(0,0,w,h);
+  // ESSENTIALS big
+  x.fillStyle=textColor;
+  x.font='bold 72px "Arial Black",Arial,sans-serif';
+  x.textAlign='center';
+  x.fillText(line1,w/2,80);
+  // FEAR OF GOD smaller
+  x.font='600 28px Arial,sans-serif';
+  x.letterSpacing='4px';
+  x.fillText(line2,w/2,130);
+  return new THREE.CanvasTexture(c);
+}
+
+function camoTex(){
+  const c=document.createElement('canvas'); c.width=512; c.height=512;
+  const x=c.getContext('2d');
+  x.fillStyle='#c8c0a8'; x.fillRect(0,0,512,512);
+  const cols=['#8a9a6a','#6a7a50','#9a9078','#b0a884','#727a5a','#9aaa7a','#606848','#aab090'];
+  for(let i=0;i<140;i++){
+    x.beginPath();
+    const px=Math.random()*560-24,py=Math.random()*560-24;
+    x.ellipse(px,py,16+Math.random()*36,10+Math.random()*22,Math.random()*Math.PI,0,Math.PI*2);
+    x.fillStyle=cols[Math.floor(Math.random()*cols.length)]; x.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function ribTex(c1,c2){
+  const c=document.createElement('canvas'); c.width=64; c.height=256;
+  const x=c.getContext('2d');
+  for(let i=0;i<64;i+=6){x.fillStyle=c1;x.fillRect(i,0,3,256);x.fillStyle=c2;x.fillRect(i+3,0,3,256);}
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(4,6); return t;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MATERIAL & MESH HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+const lam=(col,tex)=>new THREE.MeshLambertMaterial({color:col,...(tex?{map:tex,transparent:true}:{})});
+const satMat=col=>new THREE.MeshPhongMaterial({color:col,shininess:90,specular:new THREE.Color(0x333333)});
+function mesh(g,m){const o=new THREE.Mesh(g,m);o.castShadow=true;return o;}
+function box(w,h,d,m){return mesh(new THREE.BoxGeometry(w,h,d),m);}
+function cyl(rt,rb,h,m,s=16){return mesh(new THREE.CylinderGeometry(rt,rb,h,s),m);}
+function sph(r,m,ws=22,hs=22){return mesh(new THREE.SphereGeometry(r,ws,hs),m);}
+function plane(w,h,m){return mesh(new THREE.PlaneGeometry(w,h),m);}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BUILDERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+function buildTee(col){
+  const g=new THREE.Group(), m=lam(col);
+  g.add(box(0.44,0.50,0.20,m));
+  const la=cyl(0.08,0.09,0.40,m); la.rotation.z=0.16; la.position.set(-0.27,0.02,0); g.add(la);
+  const ra=cyl(0.08,0.09,0.40,m); ra.rotation.z=-0.16; ra.position.set(0.27,0.02,0); g.add(ra);
+  const col2=mesh(new THREE.TorusGeometry(0.09,0.025,8,20),lam(col));
+  col2.rotation.x=Math.PI/2; col2.position.y=0.265; g.add(col2);
+  return g;
+}
+
+function buildHoodie({bodyCol,ribCol,darkCol,innerCol=0x1a1a1a,
+  frontOpen=false,innerColor=null,hasCamo=false,hasHood=true,
+  isCrew=false,hasQZip=false,
+  backLabel=false,labelTextCol='#000000',labelTextBack='#000000',
+  labelLine1='ESSENTIALS',labelLine2='FEAR OF GOD'}){
+
+  const g=new THREE.Group();
+  const camTex=hasCamo?camoTex():null;
+  const bm=hasCamo?lam(0xffffff,camTex):lam(bodyCol);
+  const rm=lam(ribCol), dm=lam(darkCol), im=lam(innerCol);
+
+  // Body
+  const body=box(0.50,0.54,0.22,bm); g.add(body);
+  const shldr=box(0.58,0.036,0.21,bm); shldr.position.y=0.288; g.add(shldr);
+  const botRib=box(0.50,0.046,0.222,rm); botRib.position.y=-0.293; g.add(botRib);
+
+  // Open slit for zip pieces
+  if(frontOpen){
+    const slitW=0.09;
+    const slitM=innerColor!=null?lam(innerColor):im;
+    const slit=box(slitW,0.46,0.004,slitM); slit.position.set(0,0.02,0.115); g.add(slit);
+    const zt=lam(0x888888);
+    [[-1],[1]].forEach(([s])=>{const z=box(0.008,0.46,0.005,zt);z.position.set(s*slitW/2,0.02,0.116);g.add(z);});
+    const zp=box(0.018,0.028,0.012,lam(0xaaaaaa)); zp.position.set(0,0.17,0.12); g.add(zp);
+  }
+
+  // Hood
+  if(hasHood){
+    const hd=sph(0.19,bm); hd.position.set(0.01,0.295,-0.02); g.add(hd);
+    const hbk=mesh(new THREE.SphereGeometry(0.172,18,18,0,Math.PI*2,0,Math.PI*.5),dm);
+    hbk.position.set(0,0.31,-0.058); g.add(hbk);
+    const hop=mesh(new THREE.CircleGeometry(0.102,20),im);
+    hop.position.set(0,0.296,0.094); hop.rotation.x=-0.22; g.add(hop);
+    const hrm=mesh(new THREE.TorusGeometry(0.105,0.013,8,20,Math.PI),rm);
+    hrm.position.set(0,0.296,0.09); hrm.rotation.x=-0.22; g.add(hrm);
+    [[-0.042],[0.042]].forEach(([x])=>{const cord=cyl(0.006,0.006,0.10,dm,6);cord.rotation.z=x*(-3);cord.position.set(x,0.19,0.116);g.add(cord);});
+  }
+
+  // Crew/qzip collar
+  if(isCrew||hasQZip){
+    const col2=mesh(new THREE.CylinderGeometry(0.095,0.11,0.10,18),rm);
+    col2.position.y=0.32; g.add(col2);
+    if(hasQZip){
+      const qzp=box(0.015,0.025,0.014,lam(0x999999)); qzp.position.set(0,0.32,0.105); g.add(qzp);
+    }
+  }
+
+  // Sleeves
+  [[-0.322,0.145],[0.322,-0.145]].forEach(([x,a])=>{
+    const arm=cyl(0.088,0.098,0.58,bm); arm.rotation.z=a; arm.position.set(x,0.010,0); g.add(arm);
+    const cuf=cyl(0.086,0.086,0.044,rm); cuf.rotation.z=a; cuf.position.set(x>0?0.400:-0.400,-0.256,0); g.add(cuf);
+  });
+
+  // Pocket
+  const pock=box(0.22,0.11,0.016,dm); pock.position.set(0,-0.115,0.118); g.add(pock);
+  const pEdge=box(0.222,0.008,0.016,rm); pEdge.position.set(0,-0.054,0.118); g.add(pEdge);
+  const pDiv=box(0.008,0.11,0.017,bm); pDiv.position.set(0,-0.115,0.119); g.add(pDiv);
+
+  // Front label — only for pieces that explicitly request it
+  if(backLabel){
+    const fltex=makeLabelTex(labelLine1,labelLine2,labelTextCol);
+    const flmat=new THREE.MeshLambertMaterial({map:fltex,transparent:true});
+    const fl=plane(0.155,0.048,flmat); fl.position.set(0.072,0.068,0.121); g.add(fl);
+  }
+
+  // BACK LABEL — big, face backward
+  if(backLabel){
+    const bltex=makeLabelTexBack(labelLine1,labelLine2,labelTextBack);
+    const blmat=new THREE.MeshLambertMaterial({map:bltex,transparent:true,side:THREE.FrontSide});
+    const bl=plane(0.40,0.155,blmat);
+    bl.position.set(0,0.04,-0.115);
+    bl.rotation.y=Math.PI; // face backward
+    g.add(bl);
+  }
+
+  // neck tag
+  const tag=box(0.044,0.024,0.003,lam(0xc8a87e)); tag.position.set(0,0.265,-0.117); g.add(tag);
+  return g;
+}
+
+function buildPuffer(innerColor=null){
+  const g=new THREE.Group();
+  const m=lam(0x111111),dm=lam(0x080808);
+  const im=innerColor!=null?lam(innerColor):lam(0x0d0d0d);
+  const slitW=0.10;
+
+  for(let i=0;i<5;i++){const py=0.21-i*0.095;const pn=box(0.52,0.083,0.11+i*0.012,m);pn.position.y=py;g.add(pn);const gv=box(0.52,0.012,0.09+i*0.011,dm);gv.position.y=py-0.0475;g.add(gv);}
+  const slit=box(slitW,0.43,0.004,im); slit.position.set(0,0.02,0.118); g.add(slit);
+  const zt=lam(0x888888);
+  [[-1],[1]].forEach(([s])=>{const z=box(0.008,0.43,0.005,zt);z.position.set(s*slitW/2,0.02,0.119);g.add(z);});
+  const zp=box(0.018,0.028,0.014,lam(0xbbbbbb)); zp.position.set(0,0.19,0.123); g.add(zp);
+  const col2=mesh(new THREE.CylinderGeometry(0.10,0.12,0.115,18),m); col2.position.y=0.335; g.add(col2);
+  [[-1,0.13],[1,-0.13]].forEach(([s,a])=>{for(let i=0;i<4;i++){const sp=box(0.095-i*0.004,0.13,0.095-i*0.004,m);sp.rotation.z=a;sp.position.set(s*(0.31+i*0.04),-0.01,0);g.add(sp);}const cuf=cyl(0.082,0.082,0.04,dm);cuf.rotation.z=a;cuf.position.set(s*0.40,-0.25,0);g.add(cuf);});
+
+  const ltex=makeLabelTex('THE NORTH','FACE','#ffffff');
+  const lmat=new THREE.MeshLambertMaterial({map:ltex,transparent:true});
+  const lp=plane(0.10,0.04,lmat); lp.position.set(0.08,0.18,0.127); g.add(lp);
+  return g;
+}
+
+function buildBomber(innerColor=null){
+  const g=new THREE.Group();
+  const m=satMat(0x0d0d0d),dm=lam(0x060606),rm=lam(0x111111);
+  const im=innerColor!=null?lam(innerColor):lam(0x080808);
+  const slitW=0.09;
+
+  g.add(box(0.52,0.50,0.21,m));
+  g.add((()=>{const _o=box(0.52,0.044,0.21,rm);_o.position.set(0,-0.272,0);return _o})());
+  const col2=mesh(new THREE.CylinderGeometry(0.09,0.115,0.075,18),rm); col2.position.y=0.288; g.add(col2);
+
+  const slit=box(slitW,0.46,0.004,im); slit.position.set(0,0.01,0.117); g.add(slit);
+  const zt=lam(0x999999);
+  [[-1],[1]].forEach(([s])=>{const z=box(0.008,0.46,0.005,zt);z.position.set(s*slitW/2,0.01,0.118);g.add(z);});
+  const zp=box(0.017,0.026,0.013,lam(0xbbbbbb)); zp.position.set(0,0.16,0.122); g.add(zp);
+
+  [[-0.318,0.14],[0.318,-0.14]].forEach(([x,a])=>{const arm=cyl(0.092,0.10,0.56,m);arm.rotation.z=a;arm.position.set(x,0.01,0);g.add(arm);const cuf=cyl(0.088,0.088,0.042,rm);cuf.rotation.z=a;cuf.position.set(x>0?.396:-.396,-0.248,0);g.add(cuf);});
+
+  // Pockets
+  [[-0.14,0.13],[0.14,0.13]].forEach(([x,y])=>{const fp=box(0.095,0.055,0.008,dm);fp.position.set(x,y,0.118);g.add(fp);});
+  const ap=box(0.07,0.055,0.008,dm); ap.rotation.z=0.14; ap.position.set(-0.36,-0.04,0.052); g.add(ap);
+  return g;
+}
+
+function buildPants({col,darkCol,seamCol,isCargo=false,isSweats=false}){
+  const g=new THREE.Group();
+  const m=lam(col),dm=lam(darkCol),sm=lam(seamCol);
+
+  g.add((()=>{const _o=box(0.44,0.062,0.21,dm);_o.position.set(0,0.271,0);return _o})());
+  g.add((()=>{const _o=box(0.43,0.17,0.21,m);_o.position.set(0,0.138,0);return _o})());
+  g.add((()=>{const _o=box(0.21,0.13,0.19,m);_o.position.set(0,0.038,0);return _o})());
+
+  [[-0.118],[0.118]].forEach(([x])=>{
+    const parts=[[0.127,0.140,0.26,-0.092],[0.134,0.138,0.21,-0.297],[0.135,0.130,0.22,-0.487]];
+    parts.forEach(([rt,rb,h,y])=>{const c=cyl(rt,rb,h,m);c.position.set(x,y,0);g.add(c);});
+    const rb=cyl(0.128,0.128,0.036,isSweats?lam(darkCol):dm); rb.position.set(x,-0.608,0); g.add(rb);
+    const cr=box(0.007,0.55,0.004,sm); cr.position.set(x,-0.33,0.139); g.add(cr);
+  });
+
+  if(isCargo){
+    [[-0.16],[0.16]].forEach(([x])=>{const cp=box(0.10,0.13,0.016,dm);cp.position.set(x,-0.18,0.072);cp.rotation.y=x>0?-0.08:0.08;g.add(cp);const cf=box(0.10,0.014,0.017,m);cf.position.set(x,-0.115,0.072);g.add(cf);});
+  }
+  if(!isSweats){
+    [-0.18,-0.09,0,0.09,0.18].forEach(x=>{const bl=box(0.016,0.038,0.007,sm);bl.position.set(x,0.305,0.108);g.add(bl);});
+    [[-0.148,0.13],[0.148,0.13]].forEach(([x,y])=>{const fp=box(0.083,0.090,0.006,dm);fp.position.set(x,y,0.108);fp.rotation.z=x<0?.17:-.17;g.add(fp);});
+    [[-0.12,0.14],[0.12,0.14]].forEach(([x,y])=>{const bp=box(0.104,0.093,0.006,dm);bp.position.set(x,y,-0.108);g.add(bp);});
+  } else {
+    const ds=box(0.008,0.064,0.004,dm); ds.position.set(0,0.316,0.112); g.add(ds);
+  }
+  return g;
+}
+
+function buildJordan1Low(){
+  const g=new THREE.Group();
+  const wh=lam(0xf5f5f5),bl=lam(0x111111),rd=lam(0xcc2222);
+  [[-0.14,1],[0.14,-1]].forEach(([x,s])=>{
+    const sh=new THREE.Group();
+    sh.add((()=>{const _o=box(0.24,0.018,0.11,bl);_o.position.set(0,0,0);return _o})());
+    sh.add((()=>{const _o=box(0.22,0.034,0.095,wh);_o.position.set(0,0.026,0);return _o})());
+    sh.add((()=>{const _o=box(0.19,0.065,0.085,wh);_o.position.set(-.005,0.078,0);return _o})());
+    sh.add((()=>{const _o=box(0.075,0.060,0.087,bl);_o.position.set(-.065,0.075,0);return _o})());
+    sh.add((()=>{const _o=box(0.18,0.048,0.080,rd);_o.position.set(-.005,0.118,0);return _o})());
+    sh.add((()=>{const _o=box(0.19,0.014,0.086,bl);_o.position.set(-.005,0.138,0);return _o})());
+    sh.add((()=>{const _o=box(0.065,0.072,0.012,wh);_o.position.set(.040,0.09,.048);return _o})());
+    sh.add((()=>{const _o=box(0.055,0.075,0.086,wh);_o.position.set(-.082,0.078,0);return _o})());
+    const sw=box(0.09,0.028,0.006,bl); sw.position.set(.018,.072,.048); sw.rotation.z=0.18; sh.add(sw);
+    [0,1].forEach(i=>{const lc=box(0.062,0.008,0.008,wh);lc.position.set(.04,.11-i*.012,.046);sh.add(lc);});
+    sh.position.x=x; sh.scale.x=s; g.add(sh);
+  });
+  return g;
+}
+
+function buildAF1(){
+  const g=new THREE.Group();
+  const wh=lam(0xf8f8f8),ow=lam(0xeeeeee);
+  [[-0.14,1],[0.14,-1]].forEach(([x,s])=>{
+    const sh=new THREE.Group();
+    sh.add((()=>{const _o=box(0.24,0.048,0.11,wh);_o.position.set(0,.024,0);return _o})());
+    sh.add((()=>{const _o=box(0.245,0.016,0.112,ow);_o.position.set(0,.008,0);return _o})());
+    sh.add((()=>{const _o=box(0.19,0.072,0.088,wh);_o.position.set(-.005,.096,0);return _o})());
+    sh.add((()=>{const _o=box(0.075,0.068,0.090,ow);_o.position.set(-.064,.094,0);return _o})());
+    sh.add((()=>{const _o=box(0.052,0.075,0.090,ow);_o.position.set(-.085,.094,0);return _o})());
+    sh.add((()=>{const _o=box(0.185,0.036,0.086,ow);_o.position.set(-.005,.128,0);return _o})());
+    sh.add((()=>{const _o=box(0.068,0.075,0.013,wh);_o.position.set(.042,.10,.050);return _o})());
+    const sw=box(.095,.032,.007,ow); sw.position.set(.016,.086,.050); sw.rotation.z=.16; sh.add(sw);
+    for(let i=0;i<3;i++){const lc=box(.064,.007,.007,wh);lc.position.set(.04,.105+i*.013,.048);sh.add(lc);}
+    sh.position.x=x; sh.scale.x=s; g.add(sh);
+  });
+  return g;
+}
+
+function buildP6000(){
+  const g=new THREE.Group();
+  const cr=lam(0xe8e0d0),lt=lam(0xd4ccbc),dk=lam(0xb8b0a0),bl=lam(0x111111);
+  [[-0.14,1],[0.14,-1]].forEach(([x,s])=>{
+    const sh=new THREE.Group();
+    sh.add((()=>{const _o=box(0.26,0.028,0.11,cr);_o.position.set(0,.014,0);return _o})());
+    sh.add((()=>{const _o=box(0.245,0.022,0.105,lt);_o.position.set(0,.035,0);return _o})());
+    sh.add((()=>{const _o=box(0.235,0.018,0.100,dk);_o.position.set(0,.053,0);return _o})());
+    sh.add((()=>{const _o=box(0.265,0.016,0.112,dk);_o.position.set(0,.008,0);return _o})());
+    sh.add((()=>{const _o=box(0.188,0.065,0.086,cr);_o.position.set(-.004,.098,0);return _o})());
+    sh.add((()=>{const _o=box(0.072,0.058,0.088,lt);_o.position.set(-.062,.096,0);return _o})());
+    sh.add((()=>{const _o=box(0.065,0.080,0.092,lt);_o.position.set(-.087,.096,0);return _o})());
+    sh.add((()=>{const _o=box(0.186,0.032,0.084,cr);_o.position.set(-.004,.128,0);return _o})());
+    sh.add((()=>{const _o=box(0.070,0.072,0.014,cr);_o.position.set(.042,.098,.049);return _o})());
+    const sw=box(.100,.040,.009,bl); sw.position.set(.012,.088,.050); sw.rotation.z=.22; sh.add(sw);
+    for(let i=0;i<3;i++){const lc=box(.067,.007,.008,lt);lc.position.set(.04,.106+i*.013,.047);sh.add(lc);}
+    sh.position.x=x; sh.scale.x=s; g.add(sh);
+  });
+  return g;
+}
+
+function buildConverse(){
+  const g=new THREE.Group();
+  const br=lam(0x6b3f22),dk=lam(0x4a2a14),wh=lam(0xf0f0f0),bl=lam(0x111111);
+  [[-0.14,1],[0.14,-1]].forEach(([x,s])=>{
+    const sh=new THREE.Group();
+    sh.add((()=>{const _o=box(0.23,0.030,0.105,wh);_o.position.set(0,.015,0);return _o})());
+    sh.add((()=>{const _o=box(0.232,0.012,0.107,bl);_o.position.set(0,.006,0);return _o})());
+    sh.add((()=>{const _o=box(0.075,0.062,0.108,wh);_o.position.set(-.068,.072,0);return _o})());
+    sh.add((()=>{const _o=box(0.175,0.072,0.092,br);_o.position.set(-.004,.072,0);return _o})());
+    sh.add((()=>{const _o=box(0.185,0.120,0.088,br);_o.position.set(-.004,.175,0);return _o})());
+    const star=mesh(new THREE.CircleGeometry(.030,6),wh); star.position.set(-.092,.168,.048); star.rotation.y=Math.PI/2; sh.add(star);
+    const starC=mesh(new THREE.CircleGeometry(.018,6),bl); starC.position.set(-.093,.168,.049); starC.rotation.y=Math.PI/2; sh.add(starC);
+    const es=box(.065,.185,.010,dk); es.position.set(.038,.16,.050); sh.add(es);
+    for(let i=0;i<5;i++){const lc=box(.058,.007,.007,wh);lc.position.set(.038,.088+i*.033,.048);sh.add(lc);}
+    sh.position.x=x; sh.scale.x=s; g.add(sh);
+  });
+  return g;
+}
+
+function buildUgg(){
+  const g=new THREE.Group();
+  const br=lam(0x8a5e3a),sl=lam(0x9a7a50),tr=lam(0xd4b07a),inn=lam(0xe8d5b0),dk=lam(0x5a3820);
+  [[-0.14,1],[0.14,-1]].forEach(([x,s])=>{
+    const sh=new THREE.Group();
+    sh.add((()=>{const _o=box(0.22,0.044,0.115,sl);_o.position.set(0,.022,0);return _o})());
+    sh.add((()=>{const _o=box(0.195,0.078,0.105,br);_o.position.set(-.002,.090,0);return _o})());
+    sh.add((()=>{const _o=box(0.120,0.075,0.107,br);_o.position.set(-.050,.090,0);return _o})());
+    sh.add((()=>{const _o=box(0.200,0.022,0.108,tr);_o.position.set(-.002,.132,0);return _o})());
+    for(let i=0;i<10;i++){const zz=box(.018,.012,.002,i%2===0?dk:inn);zz.position.set(-.085+i*.019,.132,.056);sh.add(zz);}
+    sh.add((()=>{const _o=box(0.185,0.018,0.102,inn);_o.position.set(-.002,.148,0);return _o})());
+    sh.position.x=x; sh.scale.x=s; g.add(sh);
+  });
+  return g;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PIECES DEFINITION
+// ═══════════════════════════════════════════════════════════════════════════
+const PIECES=[
+  {id:'grey_ess',name:'Grey Essentials',cat:'Tops',zone:'mid',layer:1,color:'#707070',
+   build:()=>buildHoodie({bodyCol:0x707070,ribCol:0x585858,darkCol:0x444444,backLabel:true,labelTextCol:'#000000',labelTextBack:'#000000'})},
+  {id:'black_ess',name:'Black Essentials',cat:'Tops',zone:'mid',layer:1,color:'#1a1a1a',
+   build:()=>buildHoodie({bodyCol:0x111111,ribCol:0x0a0a0a,darkCol:0x080808,innerCol:0x050505,backLabel:true,labelTextCol:'#2a2a2a',labelTextBack:'#2e2e2e'})},
+  {id:'camo',name:'Light Camo Hoodie',cat:'Tops',zone:'mid',layer:1,color:'#8a9a6a',
+   build:()=>buildHoodie({bodyCol:0xffffff,ribCol:0x9a9878,darkCol:0x7a8a5a,hasCamo:true})},
+  {id:'blue_qzip',name:'Blue Ribbed QZip',cat:'Tops',zone:'mid',layer:1,color:'#6a8aaa',
+   build:()=>buildHoodie({bodyCol:0x6a8aaa,ribCol:0x4a6a8a,darkCol:0x3a5a7a,hasHood:false,isCrew:true,hasQZip:true})},
+  {id:'cream_qzip',name:'Cream Ribbed QZip',cat:'Tops',zone:'mid',layer:1,color:'#e8dcc8',
+   build:()=>buildHoodie({bodyCol:0xe8dcc8,ribCol:0xd4c8b0,darkCol:0xb8ac98,hasHood:false,isCrew:true,hasQZip:true})},
+  {id:'brown_crew',name:'Brown Crewneck',cat:'Tops',zone:'mid',layer:1,color:'#6b4226',
+   build:()=>buildHoodie({bodyCol:0x6b4226,ribCol:0x4e2f18,darkCol:0x3a2010,hasHood:false,isCrew:true})},
+  {id:'black_zipup',name:'Black Zip Hoodie',cat:'Tops',zone:'mid',layer:1,color:'#1a1a1a',
+   build:(inner)=>buildHoodie({bodyCol:0x111111,ribCol:0x0a0a0a,darkCol:0x080808,frontOpen:true,innerColor:inner})},
+  {id:'black_puffer',name:'Black Puffer',cat:'Tops',zone:'outer',layer:2,color:'#111111',
+   build:(inner)=>buildPuffer(inner)},
+  {id:'black_bomber',name:'Black Satin Bomber',cat:'Tops',zone:'outer',layer:2,color:'#0d0d0d',
+   build:(inner)=>buildBomber(inner)},
+  // Tees
+  {id:'tee_white',name:'White Tee',cat:'Tees',zone:'base',layer:0,color:'#fafafa',build:()=>buildTee(0xfafafa)},
+  {id:'tee_black',name:'Black Tee',cat:'Tees',zone:'base',layer:0,color:'#111111',build:()=>buildTee(0x111111)},
+  {id:'tee_brown',name:'Brown Tee',cat:'Tees',zone:'base',layer:0,color:'#6b3f22',build:()=>buildTee(0x6b3f22)},
+  {id:'tee_navy',name:'Navy Tee',cat:'Tees',zone:'base',layer:0,color:'#1c2b4b',build:()=>buildTee(0x1c2b4b)},
+  {id:'tee_green',name:'Light Green Tee',cat:'Tees',zone:'base',layer:0,color:'#6b9b6b',build:()=>buildTee(0x6b9b6b)},
+  {id:'tee_burg',name:'Burgundy Tee',cat:'Tees',zone:'base',layer:0,color:'#6b1a2a',build:()=>buildTee(0x6b1a2a)},
+  // Bottoms
+  {id:'beige_cargo',name:'Beige Cargos',cat:'Bottoms',zone:'bottom',layer:3,color:'#c8b898',
+   build:()=>buildPants({col:0xc8b898,darkCol:0xa89878,seamCol:0xb8a888,isCargo:true})},
+  {id:'black_denim',name:'Black Wash Denim',cat:'Bottoms',zone:'bottom',layer:3,color:'#2a2a2a',
+   build:()=>buildPants({col:0x2a2a2a,darkCol:0x1a1a1a,seamCol:0x404040})},
+  {id:'blue_denim',name:'Blue Wash Denim',cat:'Bottoms',zone:'bottom',layer:3,color:'#3a5498',
+   build:()=>buildPants({col:0x3a5498,darkCol:0x243870,seamCol:0x5068b0})},
+  {id:'grey_sweats',name:'Grey Sweats',cat:'Bottoms',zone:'bottom',layer:3,color:'#888888',
+   build:()=>buildPants({col:0x888888,darkCol:0x666666,seamCol:0x777777,isSweats:true})},
+  {id:'black_sweats',name:'Black Sweats',cat:'Bottoms',zone:'bottom',layer:3,color:'#1a1a1a',
+   build:()=>buildPants({col:0x1a1a1a,darkCol:0x111111,seamCol:0x282828,isSweats:true})},
+  // Shoes
+  {id:'bred_j1',name:'Bred Toe J1 Low',cat:'Shoes',zone:'shoe',layer:4,color:'#cc2222',build:()=>buildJordan1Low()},
+  {id:'white_af1',name:'White AF1',cat:'Shoes',zone:'shoe',layer:4,color:'#f5f5f5',build:()=>buildAF1()},
+  {id:'cream_p6000',name:'Cream P6000',cat:'Shoes',zone:'shoe',layer:4,color:'#e8e0d0',build:()=>buildP6000()},
+  {id:'brown_conv',name:'Brown Converse High',cat:'Shoes',zone:'shoe',layer:4,color:'#6b3f22',build:()=>buildConverse()},
+  {id:'brown_ugg',name:'Brown Ugg Tasman',cat:'Shoes',zone:'shoe',layer:4,color:'#8a5e3a',build:()=>buildUgg()},
+];
+
+const ZONE_Y={base:0.55,mid:0.55,outer:0.55,bottom:-0.12,shoe:-0.88};
+const CATS=['All','Tops','Tees','Bottoms','Shoes'];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let outfit={};
+let catFilter='All';
+let currentTab='wardrobe';
+let savedFits=[];
+let showSaveModal=false;
+let kitOpen=false;
+let kitMsgs=[];
+let kitTyping=false;
+
+function getInnerColor(){
+  const id=outfit['base'];
+  if(!id) return null;
+  const p=PIECES.find(x=>x.id===id);
+  return p?parseInt(p.color.replace('#','0x')):null;
+}
+
+function rebuildOutfit(){
+  while(pivot.children.length)pivot.remove(pivot.children[0]);
+  const inner=getInnerColor();
+  const active=Object.values(outfit).map(id=>PIECES.find(p=>p.id===id)).filter(Boolean);
+  active.sort((a,b)=>a.layer-b.layer);
+  active.forEach(p=>{
+    let obj;
+    if(['mid','outer'].includes(p.zone)) obj=p.build(inner);
+    else obj=p.build();
+    obj.position.y=ZONE_Y[p.zone];
+    pivot.add(obj);
+  });
+  updateChips();
+  updateSaveFitBtn();
+}
+
+function togglePiece(id){
+  const p=PIECES.find(x=>x.id===id);
+  if(!p)return;
+  if(outfit[p.zone]===id){delete outfit[p.zone];}
+  else{outfit[p.zone]=id;}
+  rebuildOutfit(); renderGrid();
+}
+
+function clearOutfit(){outfit={};rebuildOutfit();renderGrid();}
+
+function updateSaveFitBtn(){
+  const btn=document.getElementById('saveFitBtn');
+  if(btn)btn.disabled=Object.keys(outfit).length===0;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UI RENDERS
+// ═══════════════════════════════════════════════════════════════════════════
+function setTab(t){
+  currentTab=t;
+  document.getElementById('view-wardrobe').style.display=t==='wardrobe'?'flex':'none';
+  document.getElementById('view-fits').style.display=t==='fits'?'flex':'none';
+  document.getElementById('tab-wardrobe').classList.toggle('active',t==='wardrobe');
+  document.getElementById('tab-fits').classList.toggle('active',t==='fits');
+  if(t==='fits')renderFits();
+}
+
+function renderCats(){
+  document.getElementById('cats').innerHTML=CATS.map(c=>
+    `<div class="cat${catFilter===c?' active':''}" onclick="catFilter='${c}';renderGrid()">${c}</div>`
+  ).join('');
+}
+
+function renderGrid(){
+  renderCats();
+  const filtered=catFilter==='All'?PIECES:PIECES.filter(p=>p.cat===catFilter);
+  document.getElementById('pgrid').innerHTML=filtered.map((p,i)=>`
+    <div class="pcard${outfit[p.zone]===p.id?' on':''}" style="animation-delay:${i*.028}s" onclick="togglePiece('${p.id}')">
+      <div class="pcard-swatch" style="background:${p.color}"></div>
+      <div class="pcard-info">
+        <div class="pcard-name">${p.name}</div>
+        <div class="pcard-sub">${p.cat}</div>
+      </div>
+      ${outfit[p.zone]===p.id?'<div class="pcheck">✓</div>':''}
+    </div>`
+  ).join('');
+}
+
+function updateChips(){
+  const zones=['base','mid','outer','bottom','shoe'];
+  document.getElementById('chips').innerHTML=zones.filter(z=>outfit[z]).map(z=>{
+    const p=PIECES.find(x=>x.id===outfit[z]);
+    return `<div class="chip"><div class="chip-dot" style="background:${p.color}"></div>${p.name}<button class="chip-x" onclick="togglePiece('${p.id}')">×</button></div>`;
+  }).join('');
+}
+
+function renderFits(){
+  if(!savedFits.length){
+    document.getElementById('fitsWrap').innerHTML=`<div class="no-fits">No saved fits yet.<div class="no-fits-sub">Build an outfit and hit "Save this fit"</div></div>`;
+    return;
+  }
+  document.getElementById('fitsWrap').innerHTML=`
+    <div class="fits-header"><div class="fits-title">Saved Fits</div><div class="fits-count">${savedFits.length} fit${savedFits.length!==1?'s':''}</div></div>
+    <div class="fits-grid">${savedFits.map((f,i)=>{
+      const dots=f.pieces.slice(0,4).map(id=>{const p=PIECES.find(x=>x.id===id);return p?`<div class="fit-dot" style="background:${p.color};border-radius:5px"></div>`:''}).join('');
+      return `<div class="fit-card" style="animation-delay:${i*.07}s">
+        <div class="fit-dots">${dots}</div>
+        <div class="fit-name">${f.name}</div>
+        <div class="fit-meta">${f.pieces.length} pieces · ${new Date(f.ts).toLocaleDateString()}</div>
+        <div class="fit-actions">
+          <button class="fit-wear" onclick="wearFit(${i})">Wear it →</button>
+          <button class="fit-del" onclick="deleteFit(${i})">✕</button>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+}
+
+function openSaveModal(){
+  document.getElementById('saveOverlay').style.display='flex';
+  document.getElementById('fitNameInput').value='';
+  setTimeout(()=>document.getElementById('fitNameInput').focus(),100);
+}
+function closeSaveModal(){document.getElementById('saveOverlay').style.display='none';}
+function confirmSave(){
+  const name=document.getElementById('fitNameInput').value.trim();
+  if(!name)return;
+  savedFits.unshift({name,pieces:Object.values(outfit),ts:Date.now()});
+  closeSaveModal();
+  if(currentTab==='fits')renderFits();
+}
+function wearFit(i){
+  outfit={};
+  savedFits[i].pieces.forEach(id=>{const p=PIECES.find(x=>x.id===id);if(p)outfit[p.zone]=id;});
+  rebuildOutfit(); renderGrid(); setTab('wardrobe');
+}
+function deleteFit(i){savedFits.splice(i,1);renderFits();}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KIT STERLING
+// ═══════════════════════════════════════════════════════════════════════════
+function drawKitAvatar(){
+  const c=document.getElementById('kitAvatarCanvas');
+  const x=c.getContext('2d');
+  const w=46,h=46,cx2=w/2,cy2=h/2;
+  // background
+  const g=x.createRadialGradient(cx2,cy2,2,cx2,cy2,w/2);
+  g.addColorStop(0,'#1a1000'); g.addColorStop(1,'#0c0c0c');
+  x.fillStyle=g; x.beginPath(); x.arc(cx2,cy2,w/2,0,Math.PI*2); x.fill();
+  // face shape
+  x.fillStyle='#c8956a';
+  x.beginPath(); x.ellipse(cx2,cy2+1,10,13,0,0,Math.PI*2); x.fill();
+  // eyes
+  x.fillStyle='#1a0a00';
+  x.beginPath(); x.ellipse(cx2-4,cy2-2,2.5,3,0,0,Math.PI*2); x.fill();
+  x.beginPath(); x.ellipse(cx2+4,cy2-2,2.5,3,0,0,Math.PI*2); x.fill();
+  // eye glint
+  x.fillStyle='rgba(255,255,255,.7)';
+  x.beginPath(); x.ellipse(cx2-3.2,cy2-3,1,1,0,0,Math.PI*2); x.fill();
+  x.beginPath(); x.ellipse(cx2+4.8,cy2-3,1,1,0,0,Math.PI*2); x.fill();
+  // brow
+  x.strokeStyle='#4a2a10'; x.lineWidth=1.5; x.lineCap='round';
+  x.beginPath(); x.moveTo(cx2-7,cy2-6); x.lineTo(cx2-1.5,cy2-5.5); x.stroke();
+  x.beginPath(); x.moveTo(cx2+1.5,cy2-5.5); x.lineTo(cx2+7,cy2-6); x.stroke();
+  // small nose
+  x.fillStyle='#a07050';
+  x.beginPath(); x.ellipse(cx2,cy2+2,1.5,1,0,0,Math.PI*2); x.fill();
+  // lips
+  x.fillStyle='#9a5a3a';
+  x.beginPath(); x.ellipse(cx2,cy2+5.5,4,2,0,0,Math.PI*2); x.fill();
+  // hair - wavy on top
+  x.fillStyle='#1a1000';
+  x.beginPath(); x.ellipse(cx2,cy2-9,11,8,0,0,Math.PI*2); x.fill();
+  // hair detail - part line
+  x.strokeStyle='#2a1a00'; x.lineWidth=1;
+  x.beginPath(); x.moveTo(cx2+2,cy2-14); x.quadraticCurveTo(cx2+3,cy2-9,cx2+1,cy2-6); x.stroke();
+  // gold earring
+  x.strokeStyle='#d4a853'; x.lineWidth=1.5;
+  x.beginPath(); x.arc(cx2+11,cy2+2,2.5,0,Math.PI*2); x.stroke();
+}
+
+function kitWardrobeContext(){
+  const active=Object.values(outfit).map(id=>PIECES.find(p=>p.id===id)).filter(Boolean);
+  return active.length?`Current fit: ${active.map(p=>p.name).join(', ')}`:null;
+}
+
+function openKit(){
+  kitOpen=true;
+  const panel=document.getElementById('kitPanel');
+  panel.classList.remove('closing');
+  panel.classList.add('open');
+  drawKitAvatar();
+  if(kitMsgs.length===0){
+    const ctx=kitWardrobeContext();
+    const greeting=ctx
+      ?`Hey, I'm Kit. ${ctx}. That's a solid start — want me to break down why it works or push you toward something better?`
+      :`Hey, I'm Kit Sterling — your personal stylist for this whole wardrobe. Tell me where you're going or what vibe you're feeling and I'll build you something.`;
+    kitMsgs.push({role:'kit',text:greeting});
+    renderKitMsgs();
+  }
+  updateKitContext();
+}
+
+function closeKit(){
+  const panel=document.getElementById('kitPanel');
+  panel.classList.add('closing');
+  setTimeout(()=>{panel.classList.remove('open','closing');kitOpen=false;},420);
+}
+
+function updateKitContext(){
+  const ctx=kitWardrobeContext();
+  const el=document.getElementById('kitContext');
+  if(ctx){el.textContent='✦ '+ctx;el.style.display='block';}
+  else{el.style.display='none';}
+}
+
+function renderKitMsgs(){
+  const container=document.getElementById('kitMsgs');
+  container.innerHTML=kitMsgs.map(m=>`
+    <div class="msg ${m.role}">
+      ${m.role==='kit'?'<div class="msg-name">Kit Sterling</div>':''}
+      <div class="msg-bubble">${m.text.replace(/\n/g,'<br>')}</div>
+    </div>`).join('');
+  if(kitTyping){
+    container.innerHTML+=`<div class="msg kit"><div class="typing-dots"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>`;
+  }
+  container.scrollTop=container.scrollHeight;
+}
+
+async function sendKit(){
+  const input=document.getElementById('kitInput');
+  const text=input.value.trim();
+  if(!text||kitTyping)return;
+  input.value='';
+  kitMsgs.push({role:'user',text});
+  renderKitMsgs();
+  kitTyping=true; renderKitMsgs();
+  document.getElementById('kitSendBtn').disabled=true;
+
+  try{
+    const wardrobeDesc=PIECES.map(p=>`- ${p.name} (${p.cat})`).join('\n');
+    const currentFit=kitWardrobeContext()||'No fit on right now';
+    const history=kitMsgs.slice(0,-1).slice(-8).map(m=>`${m.role==='kit'?'Kit':'Atharv'}: ${m.text}`).join('\n');
+
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:600,
+        system:`You are Kit Sterling — a sharp, fashion-forward personal stylist. You're knowledgeable about streetwear, luxury basics, and current aesthetics. You speak in a direct, confident, slightly Gen Z tone. Not overly formal. You know Atharv's full wardrobe:\n\n${wardrobeDesc}\n\nCurrent outfit on the mannequin: ${currentFit}\n\nBe specific with piece names from his wardrobe. Keep responses punchy — 2-4 sentences max unless asked for detail. Never be generic.`,
+        messages:[
+          ...kitMsgs.slice(0,-1).slice(-8).map(m=>({role:m.role==='kit'?'assistant':'user',content:m.text})),
+          {role:'user',content:text}
+        ]
+      })
+    });
+    const data=await res.json();
+    const reply=data.content?.find(b=>b.type==='text')?.text||"I'm having trouble connecting right now. Try again?";
+    kitMsgs.push({role:'kit',text:reply});
+  }catch(e){
+    kitMsgs.push({role:'kit',text:"Can't reach the API right now. Make sure you're on claude.ai or have API access configured."});
+  }
+  kitTyping=false;
+  document.getElementById('kitSendBtn').disabled=false;
+  renderKitMsgs();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SPIN — FULL 360°
+// ═══════════════════════════════════════════════════════════════════════════
+let rotY=0,vel=0,dragging=false,lastX=0,hinted=false;
+
+function fadeSpinHint(){
+  if(hinted)return;hinted=true;
+  const h=document.getElementById('spinHint');
+  h.style.opacity='0'; setTimeout(()=>h.style.display='none',900);
+}
+
+canvas.addEventListener('mousedown',e=>{dragging=true;lastX=e.clientX;canvas.classList.add('dragging');fadeSpinHint();});
+window.addEventListener('mousemove',e=>{
+  if(!dragging)return;
+  vel=(e.clientX-lastX)*0.01;
+  rotY+=vel; lastX=e.clientX;
+});
+window.addEventListener('mouseup',()=>{dragging=false;canvas.classList.remove('dragging');});
+canvas.addEventListener('touchstart',e=>{dragging=true;lastX=e.touches[0].clientX;fadeSpinHint();e.preventDefault();},{passive:false});
+canvas.addEventListener('touchmove',e=>{
+  if(!dragging)return;
+  vel=(e.touches[0].clientX-lastX)*0.01;
+  rotY+=vel; lastX=e.touches[0].clientX; e.preventDefault();
+},{passive:false});
+canvas.addEventListener('touchend',()=>dragging=false);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER LOOP
+// ═══════════════════════════════════════════════════════════════════════════
+let t=0;
+(function animate(){
+  requestAnimationFrame(animate);
+  t+=0.008;
+  if(!dragging){vel*=0.9;if(Math.abs(vel)<0.0001)vel=0;rotY+=vel;}
+  pivot.rotation.y=rotY;
+  pivot.position.y=Math.sin(t)*0.007;
+  renderer.render(scene,camera);
+})();
+
+window.addEventListener('resize',()=>{resizeRenderer();});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+// Fix wardrobe view flex
+document.getElementById('view-wardrobe').style.cssText='display:flex;flex-direction:column;flex:1;overflow:hidden';
+document.getElementById('view-fits').style.cssText='display:none;flex-direction:column;flex:1;overflow:hidden';
+
+renderGrid();
+
+// Default fit
+['grey_ess','blue_denim','bred_j1'].forEach(id=>{const p=PIECES.find(x=>x.id===id);if(p)outfit[p.zone]=id;});
+rebuildOutfit(); renderGrid();
+
+// Loader
+let lp=0;const liv=setInterval(()=>{
+  lp=Math.min(lp+16,100);
+  document.getElementById('lbar').style.width=lp+'%';
+  if(lp===100){clearInterval(liv);setTimeout(()=>{const l=document.getElementById('loader');l.style.opacity='0';setTimeout(()=>l.style.display='none',700);},150);}
+},35);
+</script>
+</body>
+</html>
